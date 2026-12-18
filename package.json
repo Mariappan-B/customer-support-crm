@@ -5,7 +5,9 @@
   "main": "dist/src/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:ui": "npm run dev --prefix frontend",
     "build": "tsc",
+    "build:ui": "npm run build --prefix frontend",
     "start": "node dist/src/server.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",

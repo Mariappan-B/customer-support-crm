@@ -19,6 +19,14 @@ A Node.js and Express API for managing customers, support tickets and agent assi
 
 For a compiled server, run `npm run build` followed by `npm start`. Set `DATABASE_URL` in the environment or `.env` for both development and production. The server connects to the database before listening.
 
+## React workspace
+
+The `frontend/` directory contains the Relay support dashboard. It provides an overview, a searchable customer directory, ticket creation and editing, status filtering, assignment and an agent directory.
+
+Install frontend dependencies with `npm ci --prefix frontend`. Keep the backend running with `npm run dev` in one terminal, then run `npm run dev:ui` in another. Open `http://127.0.0.1:5173/`. The Vite development server forwards `/api` requests to `http://localhost:3000`.
+
+Run `npm run build:ui` to type-check and build the frontend into `frontend/dist`. To preview the build locally, run `npm run preview --prefix frontend` while the backend is running and open `http://127.0.0.1:4173/`.
+
 ## API reference
 
 All request bodies use JSON with `Content-Type: application/json`. IDs are UUIDs. Timestamps are returned as ISO 8601 strings.
