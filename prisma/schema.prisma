@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  phone     String?
+  tickets   Ticket[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Agent {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  tickets   Ticket[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+  id          String       @id @default(uuid()) @db.Uuid
+  subject     String
+  description String
+  status      TicketStatus @default(OPEN)
+  customerId  String       @db.Uuid
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  agentId     String?      @db.Uuid
+  agent       Agent?       @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([customerId])
+  @@index([agentId])
+  @@index([status, createdAt])
+}
