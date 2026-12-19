@@ -28,8 +28,53 @@ model Agent {
   name      String
   email     String   @unique
   tickets   Ticket[]
+  user      User?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  DISABLED
+}
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  name            String
+  email           String     @unique
+  passwordHash    String
+  role            UserRole   @default(USER)
+  status          UserStatus @default(PENDING)
+  agentId         String?    @unique @db.Uuid
+  agent           Agent?     @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  sessions        Session[]
+  inviteTokenHash String?    @unique
+  inviteExpiresAt DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([role, status])
+  @@index([status])
+}
+
+model Session {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String   @unique
+  csrfTokenHash String
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Ticket {
