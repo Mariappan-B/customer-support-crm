@@ -42,9 +42,9 @@ export function AgentsPage() {
                 <thead><tr><th>Agent</th><th>Email</th><th>Linked account</th><th>Account status</th><th>Added</th></tr></thead>
                 <tbody>{agents.map((agent, index) => (
                   <tr key={agent.id}>
-                    <td><div className="person"><Avatar name={agent.name} index={index}/><strong>{agent.name}</strong></div></td>
-                    <td>{agent.email}</td>
-                    <td>
+                    <td data-label=""><div className="person"><Avatar name={agent.name} index={index}/><strong>{agent.name}</strong></div></td>
+                    <td data-label="Email">{agent.email}</td>
+                    <td data-label="Linked account">
                       {agent.user ? (
                         <div>
                           <strong className="linked-name">{agent.user.name}</strong>
@@ -52,12 +52,12 @@ export function AgentsPage() {
                         </div>
                       ) : <span className="muted">Not linked</span>}
                     </td>
-                    <td>
+                    <td data-label="Account status">
                       {agent.user
                         ? <span className={`account-badge account-${agent.user.status.toLowerCase()}`}>{accountStatusLabels[agent.user.status]}</span>
                         : <span className="muted">—</span>}
                     </td>
-                    <td className="muted">{formatDate(agent.createdAt)}</td>
+                    <td data-label="Added" className="muted">{formatDate(agent.createdAt)}</td>
                   </tr>
                 ))}</tbody>
               </table>

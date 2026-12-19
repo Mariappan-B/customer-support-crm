@@ -74,12 +74,12 @@ export function CustomersPage() {
                 <thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Created</th>{isAdmin && <th>Actions</th>}</tr></thead>
                 <tbody>{visibleCustomers.map((customer, index) => (
                   <tr key={customer.id}>
-                    <td><div className="person"><Avatar name={customer.name} index={index}/><strong>{customer.name}</strong></div></td>
-                    <td>{customer.email}</td>
-                    <td className="muted">{customer.phone ?? '—'}</td>
-                    <td className="muted">{formatDate(customer.createdAt)}</td>
+                    <td data-label=""><div className="person"><Avatar name={customer.name} index={index}/><strong>{customer.name}</strong></div></td>
+                    <td data-label="Email">{customer.email}</td>
+                    <td data-label="Phone" className="muted">{customer.phone ?? '—'}</td>
+                    <td data-label="Created" className="muted">{formatDate(customer.createdAt)}</td>
                     {isAdmin && (
-                      <td>
+                      <td data-label="Actions">
                         <div className="row-actions">
                           <button className="small-button" onClick={() => setDialog({ customer })}>Edit</button>
                           <button className="small-button danger" disabled={busyId === customer.id} onClick={() => void removeCustomer(customer)}>Delete</button>

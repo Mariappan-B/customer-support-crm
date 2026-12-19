@@ -37,13 +37,13 @@ export function TicketTable({ tickets, onOpen, compact = false }: { tickets: Tic
         <thead><tr><th>Ticket</th><th>Customer</th><th>Status</th>{!compact && <th>Created</th>}</tr></thead>
         <tbody>{tickets.map((ticket, index) => (
           <tr key={ticket.id} className="click-row" onClick={() => onOpen(ticket)}>
-            <td>
+            <td data-label="">
               <button className="ticket-link" onClick={event => { event.stopPropagation(); onOpen(ticket); }}>{ticket.subject}</button>
               <span className="row-sub">{shortId(ticket.id)}</span>
             </td>
-            <td><div className="person"><Avatar name={ticket.customer.name} index={index}/><span>{ticket.customer.name}</span></div></td>
-            <td><StatusBadge status={ticket.status}/></td>
-            {!compact && <td className="muted">{formatDate(ticket.createdAt)}</td>}
+            <td data-label="Customer"><div className="person"><Avatar name={ticket.customer.name} index={index}/><span>{ticket.customer.name}</span></div></td>
+            <td data-label="Status"><StatusBadge status={ticket.status}/></td>
+            {!compact && <td data-label="Created" className="muted">{formatDate(ticket.createdAt)}</td>}
           </tr>
         ))}</tbody>
       </table>

@@ -222,13 +222,13 @@ export function UserManagementPage() {
             const busy = busyId === account.id;
             const availableAgents = agents.filter(agent => !agent.user || agent.user.id === account.id);
             return <tr key={account.id}>
-              <td>
+              <td data-label="">
                 <div className="person">
                   <span className={`avatar avatar-${index % 5}`}>{initials(account.name)}</span>
                   <div><strong>{account.name}</strong>{isSelf && <span className="self-tag">You</span>}<span className="row-sub">{account.email}</span></div>
                 </div>
               </td>
-              <td>
+              <td data-label="Role">
                 <select
                   className="table-select"
                   aria-label={`Role for ${account.name}`}
@@ -241,11 +241,11 @@ export function UserManagementPage() {
                   <option value="ADMIN">Admin (ADMIN)</option>
                 </select>
               </td>
-              <td>
+              <td data-label="Status">
                 <AccountBadge status={account.status}/>
                 {account.invitePending && <span className="invite-note">Invite pending</span>}
               </td>
-              <td>
+              <td data-label="Linked agent">
                 <select
                   className="table-select"
                   aria-label={`Agent link for ${account.name}`}
@@ -258,7 +258,7 @@ export function UserManagementPage() {
                   {availableAgents.map(agent => <option key={agent.id} value={agent.id}>{agent.name} · {agent.email}</option>)}
                 </select>
               </td>
-              <td>
+              <td data-label="Actions">
                 <div className="row-actions">
                   {account.status === 'PENDING' && <>
                     <button type="button" className="small-button primary-small" disabled={busy} onClick={() => void updateStatus(account, 'ACTIVE', 'Account approved.')}>Approve</button>
