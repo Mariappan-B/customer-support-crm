@@ -9,6 +9,7 @@
     "build": "tsc",
     "build:ui": "npm run build --prefix frontend",
     "start": "node dist/src/server.js",
+    "start:production": "npm run db:migrate && npm start",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",

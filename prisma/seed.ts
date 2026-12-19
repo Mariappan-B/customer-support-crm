@@ -1,18 +1,53 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient, TicketStatus } from '@prisma/client';
 
 const db = new PrismaClient();
-async function seed() {
-  const agent = await db.agent.upsert({ where: { email: 'alex@example.com' }, update: {}, create: { name: 'Alex Morgan', email: 'alex@example.com' } });
-  await db.agent.upsert({ where: { email: 'sam@example.com' }, update: {}, create: { name: 'Sam Lee', email: 'sam@example.com' } });
-  const customer = await db.customer.upsert({ where: { email: 'jordan@example.com' }, update: {}, create: { name: 'Jordan Taylor', email: 'jordan@example.com' } });
-  const samples = [
-    { id: '10000000-0000-4000-8000-000000000001', subject: 'Billing question', status: 'OPEN' as const },
-    { id: '10000000-0000-4000-8000-000000000002', subject: 'Delivery update', status: 'IN_PROGRESS' as const },
-    { id: '10000000-0000-4000-8000-000000000003', subject: 'Account details', status: 'RESOLVED' as const },
-  ];
-  for (const sample of samples) {
-    await db.ticket.upsert({ where: { id: sample.id }, update: {}, create: { ...sample, description: 'Sample support request.', customerId: customer.id, agentId: agent.id } });
-  }
+
+const customerNames = [
+  'Arun', 'Agalya', 'Bala', 'Bargavi', 'Dinesh', 'Divya', 'Gokul', 'Harini',
+  'Karthik', 'Kavya', 'Lokesh', 'Meena', 'Naveen', 'Priya', 'Santhosh',
+];
+const agentNames = ['Suresh', 'Anitha', 'Praveen', 'Swetha', 'Vignesh'];
+const subjects = [
+  'Invoice clarification', 'Delivery update', 'Account details', 'Payment receipt',
+  'Order tracking', 'Address correction', 'Subscription question', 'Return request',
+  'Product availability', 'Refund status', 'Invoice copy', 'Delivery reschedule',
+  'Order confirmation', 'Payment method update', 'Warranty question',
+];
+const statuses = [TicketStatus.OPEN, TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED];
+
+// Stable IDs make repeat runs safe even if a demo record is edited later.
+function sampleId(group: '2' | '3' | '4', index: number) {
+  return `${group}0000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
 }
-seed().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());
+
+async function seed() {
+  const customers = customerNames.map((name, index) => db.customer.upsert({
+    where: { id: sampleId('2', index) }, update: {},
+    create: { id: sampleId('2', index), name, email: `${name.toLowerCase()}@gmail.com` },
+  }));
+  const agents = agentNames.map((name, index) => db.agent.upsert({
+    where: { id: sampleId('3', index) }, update: {},
+    create: { id: sampleId('3', index), name, email: `${name.toLowerCase()}@supportcrm.com` },
+  }));
+  const tickets = subjects.map((subject, index) => db.ticket.upsert({
+    where: { id: sampleId('4', index) }, update: {},
+    create: {
+      id: sampleId('4', index), subject, description: `Customer request regarding ${subject.toLowerCase()}.`,
+      status: statuses[index % statuses.length], customerId: sampleId('2', index),
+      agentId: sampleId('3', index % agentNames.length),
+    },
+  }));
+
+  // Existing records and ticket links are never updated or deleted by this seed.
+  await db.$transaction([...customers, ...agents, ...tickets]);
+}
+
+seed().catch(error => {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+    console.error('Seed cancelled because a sample email belongs to an existing record. No changes were committed.');
+  } else {
+    console.error(error);
+  }
+  process.exitCode = 1;
+}).finally(() => db.$disconnect());

@@ -8,8 +8,10 @@ export type Ticket = {
 export type Dashboard = { totalCustomers: number; totalTickets: number; openTickets: number; inProgressTickets: number; resolvedTickets: number };
 export type TicketPage = { items: Ticket[]; page: number; limit: number; total: number; totalPages: number };
 
+const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${apiBase}${path}`, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

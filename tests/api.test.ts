@@ -23,7 +23,7 @@ async function request(method: string, path: string, body?: unknown) {
 }
 
 before(async () => {
-  await db.agent.create({ data: { id: agentId, name: 'Test Agent', email: `agent-${randomUUID()}@example.com` } });
+  await db.agent.create({ data: { id: agentId, name: 'Suresh', email: `agent-${randomUUID()}@example.com` } });
   server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -39,6 +39,9 @@ after(async () => {
 });
 
 test('customer, ticket and dashboard workflows', async () => {
+  const health = await request('GET', '/health');
+  assert.equal(health.status, 200);
+  assert.equal(health.data.database, 'connected');
   const index = await request('GET', '/');
   assert.equal(index.status, 200);
   assert.equal(index.data.endpoints.dashboard, '/api/dashboard');
@@ -53,7 +56,7 @@ test('customer, ticket and dashboard workflows', async () => {
   });
   assert.equal(oversized.status, 413);
   assert.equal((await request('POST', '/customers', { name: '', email: 'bad' })).status, 400);
-  const customer = await request('POST', '/customers', { name: 'Taylor', email: email.toUpperCase() });
+  const customer = await request('POST', '/customers', { name: 'Arun', email: email.toUpperCase() });
   assert.equal(customer.status, 201);
   customerIds.push(customer.data.id);
   const id = customer.data.id as string;
@@ -61,8 +64,8 @@ test('customer, ticket and dashboard workflows', async () => {
   assert.equal((await request('POST', '/customers', { name: 'Duplicate', email })).status, 409);
   assert.equal((await request('GET', `/customers/${id}`)).status, 200);
   assert.ok((await request('GET', '/customers')).data.some((item: any) => item.id === id));
-  const updated = await request('PATCH', `/customers/${id}`, { name: 'Taylor Reed', phone: '555-0100' });
-  assert.equal(updated.data.name, 'Taylor Reed');
+  const updated = await request('PATCH', `/customers/${id}`, { name: 'Karthik', phone: '555-0100' });
+  assert.equal(updated.data.name, 'Karthik');
   assert.equal((await request('PATCH', `/customers/${id}`, {})).status, 400);
   assert.equal((await request('GET', '/customers/not-a-uuid')).status, 400);
   assert.equal((await request('GET', `/customers/${randomUUID()}`)).status, 404);

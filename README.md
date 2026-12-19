@@ -17,6 +17,8 @@ A Node.js and Express API for managing customers, support tickets and agent assi
 6. Run `npm run db:seed` to add example customers, agents and tickets. The seed can be run again without duplicating its records.
 7. Run `npm run dev` for the development server. The API is available at `http://localhost:3000/api` by default.
 
+The seed creates Tamil demo customers, agents and linked tickets using stable IDs. Repeat runs leave existing records unchanged. Older seed records are retained because they may have been edited or linked to user tickets. An email collision with another record cancels the seed without committing changes.
+
 For a compiled server, run `npm run build` followed by `npm start`. Set `DATABASE_URL` in the environment or `.env` for both development and production. The server connects to the database before listening.
 
 ## React workspace
@@ -26,6 +28,16 @@ The `frontend/` directory contains the Relay support dashboard. It provides an o
 Install frontend dependencies with `npm ci --prefix frontend`. Keep the backend running with `npm run dev` in one terminal, then run `npm run dev:ui` in another. Open `http://127.0.0.1:5173/`. The Vite development server forwards `/api` requests to `http://localhost:3000`.
 
 Run `npm run build:ui` to type-check and build the frontend into `frontend/dist`. To preview the build locally, run `npm run preview --prefix frontend` while the backend is running and open `http://127.0.0.1:4173/`.
+
+## Production deployment
+
+Railway builds the backend from the root `Dockerfile`. Its production start command runs `prisma migrate deploy` before starting the API. The server reads `PORT` and `DATABASE_URL` from the environment. Set `DATABASE_URL` to the Railway PostgreSQL service reference. The deployment never runs the seed script.
+
+The health endpoint is `GET /api/health`. It returns 200 when PostgreSQL responds and 503 when the connection is unavailable.
+
+For Vercel, select `frontend` as the project root. The build command is `npm run build` and the output directory is `dist`. Set `BACKEND_URL` to the Railway API service origin, such as `https://your-service.up.railway.app`, and `VITE_API_BASE_URL` to `/api`. The Vercel function forwards top-level API requests. Nested API routes use the Railway origin in `frontend/vercel.json`, which must be updated if the backend URL changes. Local development continues to use Vite's `/api` proxy.
+
+Keep environment files and database connection strings out of source control. Deployments do not transfer local CRM records to Railway.
 
 ## API reference
 
@@ -51,11 +63,11 @@ Ticket lists accept `page` starting at 1 and `limit` from 1 to 100. Defaults are
 Example customer and ticket bodies
 
 ```json
-{"name":"Casey Rivera","email":"casey@example.com","phone":"555-0100"}
+{"name":"Arun","email":"arun.demo@gmail.com","phone":"555-0100"}
 ```
 
 ```json
-{"customerId":"10000000-0000-4000-8000-000000000001","subject":"Billing question","description":"Please clarify the latest invoice."}
+{"customerId":"20000000-0000-4000-8000-000000000001","subject":"Billing question","description":"Please clarify the latest invoice."}
 ```
 
 Replace `customerId` with the ID returned by customer creation or retrieval. Use `GET /api/agents` to obtain an agent ID. Agent records are provided by the seed and can also be managed through Prisma.
